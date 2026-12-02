@@ -63,4 +63,42 @@ class ResponseTest : AbstractTest() {
             body("pet", equalTo("dog"))
         }
     }
+
+    @Test
+    fun `returnsJson sets Content-Type only once`() {
+        wiremock.get {
+            url equalTo "/hello"
+        } returnsJson {
+            body = "{}"
+        }
+
+        When {
+            get("$url/hello")
+        } Then {
+            statusCode(200)
+            extract().headers().getValues("Content-Type").also { values ->
+                assertEquals(listOf("application/json"), values)
+            }
+        }
+    }
+
+    @Test
+    fun `returnsJson with and sets Content-Type only once`() {
+        wiremock.get {
+            url equalTo "/hello"
+        } returnsJson {
+            body = "{}"
+        } and {
+            toState = "next"
+        }
+
+        When {
+            get("$url/hello")
+        } Then {
+            statusCode(200)
+            extract().headers().getValues("Content-Type").also { values ->
+                assertEquals(listOf("application/json"), values)
+            }
+        }
+    }
 }
