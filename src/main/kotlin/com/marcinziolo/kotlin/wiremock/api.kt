@@ -108,7 +108,8 @@ infix fun BuildingStep.returnsJson(specifyResponse: SpecifyResponse) =
     this returns {
         statusCode = 200
         header = "Content-Type" to "application/json"
-    } and specifyResponse
+        specifyResponse(this)
+    }
 
 infix fun BuildingStep.returns(specifyResponse: SpecifyResponse) =
     copy(specifyResponseList = specifyResponseList + specifyResponse)
@@ -122,7 +123,13 @@ infix fun BuildingStep.returns(specifyResponse: SpecifyResponse) =
         }
 
 infix fun ReturnsStep.and(specifyResponse: SpecifyResponse) =
-    copy(buildingStep = buildingStep.copy(specifyResponseList = buildingStep.specifyResponseList + specifyResponse))
+    copy(
+        buildingStep = buildingStep.copy(
+            specifyResponseList = buildingStep.specifyResponseList + specifyResponse,
+            // Avoid re-appending headers when recompute mutates the builder in place.
+            responseDefinitionBuilder = WireMock.aResponse()
+        )
+    )
         .let {
             it.copy(
                 buildingStep = it.buildingStep
